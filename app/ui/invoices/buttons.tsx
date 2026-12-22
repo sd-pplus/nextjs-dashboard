@@ -1,5 +1,9 @@
+'use client';
+
 import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { useState } from 'react';
+import { deleteInvoice } from '@/app/lib/action';
 
 export function CreateInvoice() {
   return (
@@ -16,7 +20,7 @@ export function CreateInvoice() {
 export function UpdateInvoice({ id }: { id: string }) {
   return (
     <Link
-      href="/dashboard/invoices"
+      href={`/dashboard/invoices/${id}/edit`}
       className="rounded-md border p-2 hover:bg-gray-100"
     >
       <PencilIcon className="w-5" />
@@ -25,12 +29,60 @@ export function UpdateInvoice({ id }: { id: string }) {
 }
 
 export function DeleteInvoice({ id }: { id: string }) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const deleteInvoiceWithId = deleteInvoice.bind(null, id);
+
   return (
     <>
-      <button type="submit" className="rounded-md border p-2 hover:bg-gray-100">
+      <button
+        type="button"
+        className="rounded-md border p-2 hover:bg-gray-100"
+        onClick={() => setConfirmOpen(true)}
+      >
         <span className="sr-only">Delete</span>
         <TrashIcon className="w-5" />
       </button>
+      {confirmOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setConfirmOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`delete-invoice-${id}`}
+            className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-6"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2
+              id={`delete-invoice-${id}`}
+              className="text-lg font-medium text-gray-900"
+            >
+              Delete invoice?
+            </h2>
+            <p className="mt-2 text-sm text-gray-600">
+              This invoice will be permanently deleted.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                className="flex h-10 items-center rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-600 hover:bg-gray-200"
+                onClick={() => setConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <form action={deleteInvoiceWithId}>
+                <button
+                  type="submit"
+                  className="flex h-10 items-center rounded-lg bg-red-500 px-4 text-sm font-medium text-white hover:bg-red-400"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }
