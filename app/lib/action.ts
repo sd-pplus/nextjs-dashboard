@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import postgres from 'postgres';
 import { redirect } from 'next/navigation';
+import { signIn } from '@/auth';
+import { AuthError } from 'next-auth';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -88,3 +90,50 @@ export async function deleteInvoice(id: string) {
     await sql`DELETE FROM invoices WHERE id = ${id}`;
     revalidatePath('/dashboard/invoices');
 }
+
+export type LoginState = {
+    errors?: {
+        email?: string[];
+        password?: string[];
+    };
+    message?: string | null;
+};
+
+const LoginFormSchema = z.object({
+    email: z.string().email({ message: 'Please enter a valid email address.' }),
+    password: z
+        .string()
+        .min(6, { message: 'Please enter a password with at least 6 characters.' }),
+});
+
+export async function authenticate(
+    prevState: LoginState,
+    formData: FormData,
+  ): Promise<LoginState> {
+    const validatedFields = LoginFormSchema.safeParse({
+        email: formData.get('email'),
+        password: formData.get('password'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Missing Fields. Failed to Log In.',
+        };
+    }
+
+    try {
+      await signIn('credentials', formData);
+      return { message: null };
+    } catch (error) {
+      if (error instanceof AuthError) {
+        switch (error.type) {
+          case 'CredentialsSignin':
+            return { message: 'Invalid credentials.' };
+          default:
+            return { message: 'Something went wrong.' };
+        }
+      }
+      throw error;
+    }
+  }
