@@ -85,7 +85,10 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
         </div>
 
         {/* Invoice Status */}
-        <fieldset aria-describedby="status-error">
+        <fieldset
+          aria-describedby="status-error"
+          aria-invalid={Boolean(state.errors?.status)}
+        >
           <legend className="mb-2 block text-sm font-medium">
             Set the invoice status
           </legend>
@@ -103,7 +106,6 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                   value="pending"
                   aria-label="Pending"
                   aria-describedby="status-error"
-                  aria-invalid={Boolean(state.errors?.status)}
                   className="choice-field"
                 />
                 <label
@@ -121,7 +123,6 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                   value="paid"
                   aria-label="Paid"
                   aria-describedby="status-error"
-                  aria-invalid={Boolean(state.errors?.status)}
                   className="choice-field"
                 />
                 <label

@@ -95,7 +95,10 @@ export default function EditInvoiceForm({
         </div>
 
         {/* Invoice Status */}
-        <fieldset aria-describedby="status-error">
+        <fieldset
+          aria-describedby="status-error"
+          aria-invalid={Boolean(state.errors?.status)}
+        >
           <legend className="mb-2 block text-sm font-medium">
             Set the invoice status
           </legend>
@@ -114,7 +117,6 @@ export default function EditInvoiceForm({
                   defaultChecked={invoice.status === 'pending'}
                   aria-label="Pending"
                   aria-describedby="status-error"
-                  aria-invalid={Boolean(state.errors?.status)}
                   className="choice-field"
                 />
                 <label
@@ -133,7 +135,6 @@ export default function EditInvoiceForm({
                   defaultChecked={invoice.status === 'paid'}
                   aria-label="Paid"
                   aria-describedby="status-error"
-                  aria-invalid={Boolean(state.errors?.status)}
                   className="choice-field"
                 />
                 <label
